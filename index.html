@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semantics Study Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE: a focused, friendly exam-prep notebook for a linguistics course
+   IDEA: an annotated course map: each week is a stop on a line, filled in as you master it
+   PICTURE: the course line itself, ten stops with mastery rings, at the top
+   COLOUR and TYPE: deep teal ground band + white pages, coral for focus/results; Libre Franklin + Source Sans 3
+   LAYOUT: map band, then week list beside a tabbed study pane (notes / cards / quiz); stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d181c);--ink:light-dark(#13242b,#e6eef0);--mute:light-dark(#566870,#9fb2b8);--teal:light-dark(#0f5c6e,#5cb7c8);--deep:light-dark(#0b4554,#0a2d36);--soft:light-dark(#e8f2f4,#142a31);--line:light-dark(#d3e2e6,#26414a);--coral:light-dark(#d9482a,#ff7d5c);--ok:light-dark(#1d7a4c,#57c98d);--bad:light-dark(#c0392b,#ff6b5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Libre Franklin",system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--deep);color:#f2f8f9}
+.top h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+.top p{margin:10px 0 0;max-width:62ch;color:#c9dfe4}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.nav button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:9px 18px;min-height:44px;font-weight:600}
+.nav button[aria-pressed=true]{background:#fff;color:#0b4554}
+.track{position:relative;margin-top:30px;padding:8px 0 4px;overflow-x:auto}
+.line{display:flex;gap:0;min-width:760px;position:relative}
+.line::before{content:"";position:absolute;left:28px;right:28px;top:31px;height:4px;background:rgba(255,255,255,.25);border-radius:4px}
+.stop{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:#fff;padding:0 4px;position:relative;min-height:44px}
+.ring{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:800 18px "Libre Franklin";position:relative;background:conic-gradient(var(--coral) calc(var(--p)*1%),rgba(255,255,255,.18) 0);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.ring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#0d4f60}
+.ring span{position:relative}
+.stop.on .ring::before{background:#fff}.stop.on .ring span{color:#0b4554}
+.stop small{font-size:13px;line-height:1.25;text-align:center;color:#d7e9ed;max-width:11ch}
+.stop em{font-style:normal;font-size:13px;color:#ffb39f}
+.legend{font-size:13px;color:#a9c9d1;margin-top:10px}
+</style>
+<header class="top band">
+ <div class="wrap">
+  <h1>Semantics, week by week</h1>
+  <div class="nav" id="nav">
+   <button data-v="study" aria-pressed="true">Study a week</button>
+   <button data-v="rand" aria-pressed="false">Random test</button>
+   <button data-v="mock" aria-pressed="false">Exams &amp; mocks</button>
+   <button data-v="lab" aria-pressed="false">Truth-table lab</button>
+  </div>
+  <div class="track"><div class="line" id="line"></div></div>
+  <div class="legend">Ring = your best quiz score for that week, saved in this browser.</div>
+ </div>
+</header>
+
+<style>
+.main{display:grid;grid-template-columns:260px minmax(0,1fr);gap:clamp(20px,3vw,44px)}
+.side{position:sticky;top:16px;align-self:start;display:flex;flex-direction:column;gap:4px}
+.side button{display:flex;gap:10px;align-items:baseline;text-align:left;background:none;border:0;border-radius:10px;padding:10px 12px;min-height:44px}
+.side button b{font:800 13px "Libre Franklin";color:var(--teal);flex:none;width:30px}
+.side button[aria-current=true]{background:var(--soft)}
+.side button:hover{background:var(--soft)}
+.head h2{font-size:clamp(28px,3.6vw,40px)}
+.kick{color:var(--teal);font-weight:700;font-size:15px;margin-bottom:6px}
+.ta{margin:16px 0 0;border-left:4px solid var(--coral);background:light-dark(#fff3ef,#2a1a16);padding:12px 16px;border-radius:0 10px 10px 0}
+.ta b{color:var(--coral)}
+.tabs{display:flex;gap:6px;margin:22px 0 18px;border-bottom:2px solid var(--line);flex-wrap:wrap}
+.tabs button{background:none;border:0;padding:10px 16px;min-height:44px;font-weight:700;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--teal)}
+.notes h3{font-size:21px;margin:28px 0 8px;color:var(--teal)}
+.notes h3:first-child{margin-top:0}
+.notes p,.notes li{max-width:70ch}
+.notes ul{padding-left:22px}
+.ex{background:var(--soft);border-radius:10px;padding:10px 14px;margin:10px 0;max-width:70ch}
+.ex i{color:var(--teal);font-style:normal;font-weight:700}
+table{border-collapse:collapse;margin:12px 0;width:100%;max-width:760px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-size:15px;color:var(--mute)}
+.must{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--coral);border-radius:6px;padding:1px 8px;margin-left:8px;vertical-align:middle}
+.cs{font-family:ui-monospace,Menlo,monospace;font-size:15px;background:var(--soft);padding:10px 14px;border-radius:10px;white-space:pre-wrap}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}.side{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}.side button{flex:none}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
+</style>
+
+<style>
+.cardbox{max-width:620px}
+.card{width:100%;min-height:240px;border:2px solid var(--line);border-radius:18px;background:var(--bg);padding:28px;display:grid;place-items:center;text-align:center;font-size:20px;box-shadow:0 8px 24px light-dark(rgba(15,92,110,.1),rgba(0,0,0,.35))}
+.card.back{background:var(--soft);font-size:18px}
+.card .term{font:800 28px "Libre Franklin";color:var(--teal)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{border:2px solid var(--teal);background:var(--bg);border-radius:12px;padding:10px 18px;min-height:44px;font-weight:700;color:var(--teal)}
+.btn.fill{background:var(--teal);color:var(--bg)}
+.btn.warm{border-color:var(--coral);color:var(--coral)}
+.meta{color:var(--mute);font-size:15px}
+.q{border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;max-width:760px}
+.q p{margin:0 0 10px;font-weight:600}
+.q .n{color:var(--teal);font-weight:800;margin-right:6px}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 14px;margin:6px 0;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--teal)}
+.opt.right{border-color:var(--ok);background:light-dark(#e9f7ef,#12301f)}
+.opt.wrong{border-color:var(--bad);background:light-dark(#fdeceb,#3a1714)}
+.opt.picked{border-color:var(--teal);background:var(--soft)}
+.why{margin-top:8px;font-size:16px;color:var(--mute)}
+.why b{color:var(--ink)}
+.score{font:800 clamp(28px,4vw,40px) "Libre Franklin";color:var(--coral)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.pick label{display:flex;gap:6px;align-items:center;border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;min-height:44px}
+.pick input{width:18px;height:18px}
+.lab input[type=text]{font:18px ui-monospace,Menlo,monospace;width:100%;max-width:560px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.tt td,.tt th{text-align:center;font-family:ui-monospace,Menlo,monospace}
+.tt td.T{color:var(--ok);font-weight:700}.tt td.F{color:var(--bad);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips button{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:6px 10px;min-height:40px;font-family:ui-monospace,Menlo,monospace}
+.err{color:var(--bad);font-weight:600}
+.seg{display:inline-flex;border:2px solid var(--teal);border-radius:12px;overflow:hidden;margin:0 0 18px}
+.seg button{border:0;background:var(--bg);color:var(--teal);font-weight:700;padding:10px 18px;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--teal);color:var(--bg)}
+.halves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:18px 0}
+.half{display:flex;flex-direction:column;gap:6px;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:18px 20px;min-height:44px}
+.half b{font:800 24px "Libre Franklin",sans-serif;color:var(--teal)}.half span{font-size:15px}.half em{font-style:normal;font-size:14px;color:var(--mute)}
+.half[aria-pressed=true]{border-color:var(--teal);background:var(--soft);box-shadow:inset 0 0 0 1px var(--teal)}
+.sel{font:inherit;padding:8px;border-radius:10px;min-height:44px;background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}
+.sumh{font-size:21px;color:var(--teal);margin:26px 0 10px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.tc{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--bg)}
+.tc h4{margin:0 0 8px;font:800 18px "Libre Franklin",sans-serif}
+.tc p{margin:0 0 8px;font-size:16px}
+.lg{display:inline-block;font-size:12px;font-weight:800;border-radius:5px;padding:0 6px;margin-right:8px;vertical-align:1px;background:var(--soft);color:var(--teal)}
+.vi .lg{background:light-dark(#fff1ec,#2a1a16);color:var(--coral)}
+.tc .eg{background:var(--soft);border-radius:10px;padding:8px 12px;margin:10px 0 0;font-size:15px}
+.tc .eg span{display:block;font-size:12px;font-weight:800;color:var(--teal);margin-bottom:2px}
+details.pr{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;max-width:820px;background:var(--bg)}
+details.pr summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none;min-height:44px}
+details.pr summary::-webkit-details-marker{display:none}
+details.pr summary::after{content:"Show answer";float:right;margin-left:12px;font-size:13px;font-weight:700;color:var(--teal)}
+details.pr[open] summary::after{content:"Hide"}
+details.pr .n{color:var(--teal);font-weight:800}
+details.pr .ans{padding:0 16px 14px;border-top:1px dashed var(--line);padding-top:12px;white-space:pre-line;color:var(--ink)}
+.exgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin:18px 0 8px}
+.exc{border:1.5px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.exc h3{font-size:22px;color:var(--teal)}.exc p{margin:4px 0;font-size:15px}.exc ul{margin:4px 0 10px;padding-left:20px;font-size:15px}.exc .btn{margin-top:auto}
+h3.sub{font-size:24px;margin:34px 0 8px}
+.paper{margin:18px 0 26px}.paper h3{font-size:20px;margin-bottom:4px}
+.tt td,.tt th{text-align:center}
+.st{font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.st.Done{background:light-dark(#e3f4ea,#173826);color:var(--ok)}.st.Undone{background:light-dark(#fdeceb,#3a1714);color:var(--bad)}.st.prog{background:light-dark(#fff1db,#3a2a10);color:light-dark(#9a5b00,#ffc46b)}
+</style>
+
+<main class="band"><div class="wrap" id="app"></div></main>
+
+<script src="data1.js"></script><script src="data2.js"></script><script src="data3.js"></script><script src="data4.js"></script><script src="sum1.js"></script><script src="sum2.js"></script><script src="sum3.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem("sem6_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("sem6_"+k,JSON.stringify(v))}catch(e){}}};
+const Q=(q,o,a,x)=>({q,o,a,x});
+
+const W=window.W||[];
+
+let view="study",cur=store.get("cur",1),tab="notes",tmode=store.get("tmode","flash"),lang=store.get("lang","both"),ci=0,flip=false,deck=null;
+const best=store.get("best",{});
+const known=store.get("known",{});
+const wk=id=>W.find(w=>w.id===id)||W[0];
+
+function drawLine(){
+ $("#line").innerHTML=W.map(w=>`<button class="stop ${view==="study"&&w.id===cur?"on":""}" data-w="${w.id}" aria-label="Week ${w.id}: ${esc(w.title)}"><span class="ring" style="--p:${best[w.id]||0}"><span>W${w.id}</span></span><small>${esc(w.short)}</small><em>${best[w.id]!=null?best[w.id]+"%":"&nbsp;"}</em></button>`).join("");
+}
+function setNav(){document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view))}
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function study(){
+ const w=wk(cur);
+ const side=W.map(x=>`<button data-w="${x.id}" aria-current="${x.id===cur}"><b>W${x.id}</b><span>${esc(x.title)}</span></button>`).join("");
+ let body="";
+ if(tab==="notes")body=`<div class="notes">${w.notes}</div>`;
+ if(tab==="sum"){const S=(window.SUM||{})[w.id]||[];body=`<div class="seg" role="group" aria-label="Language"><button data-lang="both" aria-pressed="${lang==="both"}">English + Tiếng Việt</button><button data-lang="en" aria-pressed="${lang==="en"}">English</button><button data-lang="vi" aria-pressed="${lang==="vi"}">Tiếng Việt</button></div><p class="meta" style="max-width:70ch">${lang==="vi"?"Mọi thuật ngữ trong bài, giải thích bằng lời đơn giản, kèm ví dụ.":"Every term from the notes, explained in plain words, with an example."}</p>`+S.map(([h,items])=>`<h3 class="sumh">${h}</h3><div class="tgrid">${items.map(([t,en,vi,e])=>`<article class="tc"><h4>${t}</h4>${lang!=="vi"?`<p class="en"><span class="lg">EN</span>${en}</p>`:""}${lang!=="en"?`<p class="vi"><span class="lg">VI</span>${vi}</p>`:""}<p class="eg"><span>${lang==="vi"?"Ví dụ":"Example"}</span>${e}</p></article>`).join("")}</div>`).join("")}
+ if(tab==="practice")body=`<p class="meta" style="max-width:70ch">Exercises and practice-test tasks. Try each one, then open it to check the answer.</p><div class="row" style="margin:0 0 12px"><button class="btn" id="openall">Show all answers</button><button class="btn" id="closeall">Hide all</button></div>`+(w.practice||[]).map((p,i)=>`<details class="pr"><summary><span class="n">${i+1}.</span> ${p.q}</summary><div class="ans">${esc(p.a)}</div></details>`).join("");
+ if(tab==="cards")body=`<div class="seg" role="group" aria-label="Term practice mode"><button data-m="flash" aria-pressed="${tmode==="flash"}">Flashcards</button><button data-m="mcq" aria-pressed="${tmode==="mcq"}">Term quiz (MCQ)</button></div>`+(tmode==="flash"?cardsHTML(w):`<p class="meta" style="max-width:70ch">Every term from this week, asked both ways: pick the term for a definition, or the definition for a term. Wrong options come from the same week, so you have to know the difference.</p><div class="row" style="margin:0 0 14px"><span class="meta" id="qs">Answer each question: feedback appears straight away.</span><button class="btn" id="redo">New set</button></div><div id="qz"></div>`);
+ if(tab==="quiz")body=`<div class="row" style="margin:0 0 14px"><span class="meta" id="qs">Answer each question: feedback appears straight away.</span><button class="btn" id="redo">Shuffle &amp; restart</button></div><div id="qz"></div>`;
+ $("#app").innerHTML=`<div class="main"><nav class="side" aria-label="Weeks">${side}</nav><section>
+ <div class="head"><div class="kick">Week ${w.id} · ${esc(w.date)} · ${esc(w.status)}</div><h2>${esc(w.title)}</h2><p class="ta"><b>Focus:</b> ${w.ta}</p></div>
+ <div class="tabs" role="tablist">${[["notes","Notes"],["sum","Summary EN/VI"],["practice",`Practice (${(w.practice||[]).length})`],["cards",`Terms (${w.cards.length})`],["quiz",`Quiz (${w.quiz.length})`]].map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${tab===k}">${l}</button>`).join("")}</div>
+ ${body}</section></div>`;
+ if(tab==="cards"&&tmode==="mcq")runQuiz($("#qz"),termQs(w),"instant",()=>{});
+ if(tab==="quiz")runQuiz($("#qz"),shuffle(w.quiz),"instant",p=>{if(best[w.id]==null||p>best[w.id]){best[w.id]=p;store.set("best",best);drawLine()}});
+}
+
+function termQs(w){
+ const C=w.cards;
+ return shuffle(C.map((c,i)=>{
+  const others=shuffle(C.filter((_,j)=>j!==i)).slice(0,3);
+  const toTerm=Math.random()<.5;
+  if(toTerm)return{q:`Which term matches: "${c[1]}"`,o:[c[0],...others.map(o=>o[0])],a:0,x:`${c[0]}: ${c[1]}`};
+  return{q:`What does "${c[0]}" mean?`,o:[c[1],...others.map(o=>o[1])],a:0,x:`${c[0]}: ${c[1]}`};
+ }));
+}
+function cardsHTML(w){
+ if(!deck||deck.id!==w.id){deck={id:w.id,list:w.cards.map((c,i)=>i)};ci=0;flip=false}
+ const k=known[w.id]||[];
+ const list=deck.list;
+ if(!list.length)return `<p>All cards marked as known. <button class="btn" id="reset">Start again</button></p>`;
+ const c=w.cards[list[ci%list.length]];
+ return `<div class="cardbox"><button class="card ${flip?"back":""}" id="card" aria-label="Flip card">${flip?`<span>${esc(c[1])}</span>`:`<span class="term">${esc(c[0])}</span>`}</button>
+ <div class="row"><button class="btn" id="prev">Previous</button><button class="btn fill" id="flip">${flip?"Show term":"Show answer"}</button><button class="btn" id="next">Next</button></div>
+ <div class="row"><button class="btn warm" id="gotit">I know this one</button><button class="btn" id="shuf">Shuffle</button><button class="btn" id="reset">Reset deck</button><span class="meta">Card ${ci%list.length+1} of ${list.length} left · ${k.length} known · tap card or press Space to flip, ← → to move</span></div></div>`;
+}
+
+function runQuiz(el,qs,mode,done){
+ const ans=new Array(qs.length).fill(null);
+ const opts=qs.map(q=>shuffle(q.o.map((t,i)=>({t,i}))));
+ const paint=(sub)=>{
+  el.innerHTML=qs.map((q,n)=>{
+   const a=ans[n],show=mode==="instant"?a!=null:sub;
+   return `<div class="q"><p><span class="n">${n+1}.</span>${esc(q.q)}${q.w?` <span class="meta">(W${q.w})</span>`:""}</p>${opts[n].map(o=>{
+    let cls="";if(show){if(o.i===q.a)cls="right";else if(o.i===a)cls="wrong"}else if(o.i===a)cls="picked";
+    return `<button class="opt ${cls}" data-n="${n}" data-i="${o.i}" ${show?"disabled":""}>${esc(o.t)}</button>`}).join("")}
+   ${show?`<div class="why"><b>${a===q.a?"Correct.":a==null?"Not answered.":"Not quite."}</b> ${esc(q.x)}</div>`:""}</div>`}).join("")+
+   (mode==="exam"?(sub?"":`<div class="row"><button class="btn fill" id="submit">Submit exam</button><span class="meta" id="left"></span></div>`):"");
+  const got=ans.filter((a,i)=>a===qs[i].a).length,did=ans.filter(a=>a!=null).length;
+  if(mode==="instant"){const s=$("#qs");if(s)s.textContent=did?`Score so far: ${got} / ${did} (of ${qs.length})`:"Answer each question: feedback appears straight away.";if(did===qs.length)done(Math.round(got/qs.length*100))}
+  else{const l=$("#left");if(l)l.textContent=`${did} of ${qs.length} answered`;if(sub)done(got)}
+ };
+ let sub=false;
+ el.onclick=e=>{const b=e.target.closest(".opt");if(b&&!b.disabled){ans[+b.dataset.n]=+b.dataset.i;paint(sub)}
+  if(e.target.id==="submit"){sub=true;paint(true);el.scrollIntoView({behavior:"smooth"})}};
+ paint(false);
+}
+
+function mock(){
+ const sel=store.get("mocksel",[1,2,3,4,5,6,7]);
+ $("#app").innerHTML=`<div class="head"><div class="kick">Exam formats, past papers, and a mixed test</div><h2>Exams &amp; mock tests</h2></div>
+ <div class="exgrid">${(window.EXAMS||[]).map(e=>`<div class="exc"><h3>${esc(e.title)}</h3><div class="kick">${esc(e.covers)}</div><p>${esc(e.format)}</p><ul>${e.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><button class="btn" data-pre="${e.id}">Practise this (${e.weeks.map(x=>"W"+x).join(", ")})</button></div>`).join("")}</div>
+ <h3 class="sub">Mixed test</h3><p class="meta" style="max-width:70ch">Pick weeks (or a preset above), then start. Answers and explanations appear after you submit.</p>
+ <div class="pick" id="pick">${W.map(w=>`<label><input type="checkbox" value="${w.id}" ${sel.includes(w.id)?"checked":""}>W${w.id} ${esc(w.short)}</label>`).join("")}</div>
+ <div class="row"><label class="meta" for="nq">Questions</label><select id="nq" style="font:inherit;padding:8px;border-radius:10px;min-height:44px;background:var(--bg);color:var(--ink);border:1.5px solid var(--line)">${[10,20,30,40].map(n=>`<option ${n===20?"selected":""}>${n}</option>`).join("")}</select><button class="btn fill" id="go">Start exam</button></div>
+ <div id="res"></div><div id="exam" style="margin-top:20px"></div>
+ <h3 class="sub">Past papers</h3>${(window.MOCKS||[]).map(m=>`<div class="paper"><h3>${esc(m.title)}</h3><p class="meta">${esc(m.note)}</p>${m.items.map((p,i)=>`<details class="pr"><summary><span class="n">${i+1}.</span> ${esc(p.q)}</summary><div class="ans">${esc(p.a)}</div></details>`).join("")}</div>`).join("")}`;
+}
+function rand(){
+ const half=store.get("half","before"),nq=store.get("rnq",20);
+ const P={before:{t:"Before midterm",w:[1,2,3,4,5,6,7]},after:{t:"After midterm",w:[9,11,14]}};
+ $("#app").innerHTML=`<div class="head"><div class="kick">A fresh random set every time</div><h2>Random test</h2>
+ <p class="meta" style="max-width:70ch">Questions are drawn at random from the week quizzes and the term questions. Answers and explanations appear after you submit.</p></div>
+ <div class="halves">${Object.entries(P).map(([k,v])=>`<button class="half" data-half="${k}" aria-pressed="${half===k}"><b>${v.t}</b><span>${v.w.map(x=>"W"+x+" "+esc(wk(x).short)).join(" · ")}</span><em>${v.w.reduce((n,x)=>n+wk(x).quiz.length+wk(x).cards.length,0)} questions in the pool</em></button>`).join("")}</div>
+ <div class="row"><label class="meta" for="rnq">Questions</label><select id="rnq" class="sel">${[10,20,30,40,50].map(n=>`<option ${n===nq?"selected":""}>${n}</option>`).join("")}</select><button class="btn fill" id="rgo">Start ${P[half].t.toLowerCase()} test</button></div>
+ <div id="rres"></div><div id="rexam" style="margin-top:20px"></div>`;
+}
+function startRand(){
+ const half=store.get("half","before"),ids=half==="before"?[1,2,3,4,5,6,7]:[9,11,14];
+ const n=+$("#rnq").value;store.set("rnq",n);
+ const pool=shuffle(W.filter(w=>ids.includes(w.id)).flatMap(w=>[...w.quiz,...termQs(w)].map(q=>({...q,w:w.id}))));
+ const qs=pool.slice(0,n);$("#rres").innerHTML="";
+ runQuiz($("#rexam"),qs,"exam",got=>{const p=Math.round(got/qs.length*100);
+  $("#rres").innerHTML=`<div class="row" style="margin-top:18px"><span class="score">${got} / ${qs.length} · ${p}%</span><span class="meta">${p>=80?"Exam-ready.":p>=50?"Getting there: review the red ones below.":"Go back to the notes for the weeks you missed."}</span><button class="btn" id="rgo">New random test</button></div>`;$("#rres").scrollIntoView({behavior:"smooth"})});
+ $("#rexam").scrollIntoView({behavior:"smooth"});
+}
+function startMock(){
+ const ids=[...document.querySelectorAll("#pick input:checked")].map(i=>+i.value);
+ store.set("mocksel",ids);
+ if(!ids.length){$("#res").innerHTML=`<p class="err">Pick at least one week.</p>`;return}
+ const pool=shuffle(W.filter(w=>ids.includes(w.id)).flatMap(w=>w.quiz.map(q=>({...q,w:w.id}))));
+ const qs=pool.slice(0,+$("#nq").value);
+ $("#res").innerHTML="";
+ runQuiz($("#exam"),qs,"exam",got=>{const p=Math.round(got/qs.length*100);$("#res").innerHTML=`<div class="row" style="margin-top:18px"><span class="score">${got} / ${qs.length} · ${p}%</span><span class="meta">${p>=80?"Exam-ready on these weeks.":p>=50?"Getting there: review the red ones below.":"Go back to the notes for the weeks you missed."}</span></div>`;$("#res").scrollIntoView({behavior:"smooth"})});
+}
+
+function lab(){
+ $("#app").innerHTML=`<div class="lab"><div class="head"><div class="kick">Week 11 · Formal semantics</div><h2>Truth-table lab</h2>
+ <p class="meta" style="max-width:70ch">Type a formula with p, q, r, s. Use ~ or ¬ for not, &amp; or ∧ for and, v or ∨ for or, -&gt; or → for if…then, &lt;-&gt; or ↔ for iff. Brackets work as usual.</p></div>
+ <label for="f" class="meta">Formula</label><br><input type="text" id="f" value="(p -> q) & p -> q" autocomplete="off" spellcheck="false">
+ <div class="chips">${["¬","∧","∨","→","↔","(",")"].map(s=>`<button data-s="${s}">${s}</button>`).join("")}</div>
+ <div class="chips"><span class="meta" style="align-self:center">Try:</span>${["(p -> q) & p -> q","(p -> q) & ~q -> ~p","(p v q) & ~p -> q","(p -> q) & q -> p","~(p & q) <-> (~p v ~q)","(p -> q) & (q -> r) -> (p -> r)"].map(s=>`<button data-try="${s}">${s}</button>`).join("")}</div>
+ <div id="tt"></div></div>`;
+ tt();
+}
+function parse(src){
+ const toks=src.replace(/<->|↔|≡/g," I ").replace(/->|→/g," C ").replace(/[~¬!]/g," N ").replace(/[&∧]/g," A ").replace(/[|∨]|\bv\b/g," O ").replace(/[()]/g," $& ").trim().split(/\s+/).filter(Boolean);
+ let i=0;const peek=()=>toks[i],eat=t=>{if(toks[i]!==t)throw Error(`Expected "${t==="("?"(":t===")"?")":t}" near token ${i+1}`);i++};
+ const vars=new Set();
+ const bic=()=>{let l=imp();while(peek()==="I"){i++;const r=imp(),a=l;l=e=>a(e)===r(e)}return l};
+ const imp=()=>{const l=or();if(peek()==="C"){i++;const r=imp();return e=>!l(e)||r(e)}return l};
+ const or=()=>{let l=and();while(peek()==="O"){i++;const r=and(),a=l;l=e=>a(e)||r(e)}return l};
+ const and=()=>{let l=un();while(peek()==="A"){i++;const r=un(),a=l;l=e=>a(e)&&r(e)}return l};
+ const un=()=>{const t=peek();if(t==="N"){i++;const x=un();return e=>!x(e)}if(t==="("){i++;const x=bic();eat(")");return x}
+  if(/^[pqrs]$/.test(t||"")){i++;vars.add(t);return e=>e[t]}throw Error(t?`Unexpected "${t}"`:"Formula ends too early")};
+ const f=bic();if(i<toks.length)throw Error(`Unexpected "${toks[i]}"`);
+ return {f,vars:[...vars].sort()};
+}
+function tt(){
+ const box=$("#tt"),src=$("#f").value;
+ if(!src.trim()){box.innerHTML="";return}
+ try{const {f,vars}=parse(src);const rows=[];const n=vars.length;
+  for(let k=0;k<2**n;k++){const e={};vars.forEach((v,j)=>e[v]=!((k>>(n-1-j))&1));rows.push([...vars.map(v=>e[v]),f(e)])}
+  const res=rows.map(r=>r[r.length-1]),all=res.every(Boolean),none=!res.some(Boolean);
+  box.innerHTML=`<p><b>${all?"Tautology":none?"Contradiction":"Contingent"}</b> <span class="meta">${all?"true on every row: a valid inference pattern if the formula is premises → conclusion.":none?"false on every row.":"true on some rows, false on others."}</span></p>
+  <div class="scroll"><table class="tt" style="max-width:${120+n*70}px"><thead><tr>${vars.map(v=>`<th>${v}</th>`).join("")}<th>Result</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td class="${x?"T":"F"}">${x?"T":"F"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+ }catch(err){box.innerHTML=`<p class="err">${esc(err.message)}</p>`}
+}
+
+function render(){setNav();drawLine();({study,rand,mock,lab})[view]();store.set("cur",cur)}
+
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t)return;
+ if(t.closest("#nav")){view=t.dataset.v;render();return}
+ if(t.dataset.w){view="study";cur=+t.dataset.w;tab=store.get("tab","notes");render();if(t.closest(".stop"))$("#app").scrollIntoView({behavior:"smooth"});return}
+ if(t.dataset.t){tab=t.dataset.t;store.set("tab",tab);render();return}
+ const w=wk(cur);
+ if(t.id==="card"||t.id==="flip"){flip=!flip;render()}
+ else if(t.id==="next"){ci=(ci+1)%deck.list.length;flip=false;render()}
+ else if(t.id==="prev"){ci=(ci-1+deck.list.length)%deck.list.length;flip=false;render()}
+ else if(t.id==="shuf"){deck.list=shuffle(deck.list);ci=0;flip=false;render()}
+ else if(t.id==="gotit"){const idx=deck.list[ci%deck.list.length];const k=known[w.id]||[];if(!k.includes(idx))k.push(idx);known[w.id]=k;store.set("known",known);deck.list.splice(ci%deck.list.length,1);if(ci>=deck.list.length)ci=0;flip=false;render()}
+ else if(t.id==="reset"){known[w.id]=[];store.set("known",known);deck=null;render()}
+ else if(t.id==="redo")render();
+ else if(t.dataset.lang){lang=t.dataset.lang;store.set("lang",lang);render()}
+ else if(t.dataset.m){tmode=t.dataset.m;store.set("tmode",tmode);render()}
+ else if(t.dataset.pre){const e=(window.EXAMS||[]).find(x=>x.id===t.dataset.pre);if(e){document.querySelectorAll("#pick input").forEach(i=>i.checked=e.weeks.includes(+i.value));$("#pick").scrollIntoView({behavior:"smooth",block:"center"})}}
+ else if(t.id==="openall"||t.id==="closeall"){document.querySelectorAll("details.pr").forEach(d=>d.open=t.id==="openall")}
+ else if(t.id==="go")startMock();
+ else if(t.id==="rgo")startRand();
+ else if(t.dataset.half){store.set("half",t.dataset.half);rand()}
+ else if(t.dataset.s){const f=$("#f"),p=f.selectionStart??f.value.length;f.value=f.value.slice(0,p)+t.dataset.s+f.value.slice(f.selectionEnd??p);f.focus();f.selectionStart=f.selectionEnd=p+1;tt()}
+ else if(t.dataset.try){$("#f").value=t.dataset.try;tt()}
+});
+document.addEventListener("input",e=>{if(e.target.id==="f")tt()});
+document.addEventListener("keydown",e=>{if(view!=="study"||tab!=="cards"||!deck||!deck.list.length||/INPUT|SELECT/.test(e.target.tagName))return;
+ if(e.key===" "&&e.target.id!=="card"&&e.target.tagName!=="BUTTON"){e.preventDefault();flip=!flip;render()}
+ if(e.key==="ArrowRight"){ci=(ci+1)%deck.list.length;flip=false;render()}
+ if(e.key==="ArrowLeft"){ci=(ci-1+deck.list.length)%deck.list.length;flip=false;render()}});
+render();
+}
+</script>
+</body>
+</html>
